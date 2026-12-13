@@ -51,7 +51,7 @@ class ZoneRateStrategy {
 class StorePickupStrategy {
   calculateCost() {
     // Regla de negocio: Retiro en sucursal tiene costo RD$ 0.00
-    return 0;
+    return 50;
   }
 }
 
