@@ -7,12 +7,18 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "jest"
+    "test": "jest",
+    "test:ci": "jest --ci --coverage --no-color"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "devDependencies": {
     "jest": "^30.5.2"
+  },
+  "jest": {
+  "coverageThreshold": {
+    "global": { "statements": 90, "branches": 90, "functions": 90, "lines": 90 }
   }
+}
 }
