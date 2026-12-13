@@ -1,0 +1,55 @@
+# Flujo de integración continua de EasyPhone (Semana 6)
+name: CI EasyPhone
+
+# Cuándo se ejecuta: al subir cambios a main y en cada Pull Request hacia main
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  pruebas:
+    name: Pruebas con Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+
+    # Se repite el mismo flujo con dos versiones de Node.js
+    strategy:
+      matrix:
+        node: [20, 22]
+
+    steps:
+      # Etapa 1: integrar el cambio (descargar el código del repositorio)
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      # Etapa 2: validar (pruebas + cobertura mínima de 90 % definida en package.json)
+      - name: Ejecutar pruebas con cobertura
+        shell: bash
+        run: npm run test:ci 2>&1 | tee resultado-pruebas.txt
+
+      # Etapa 3: generar resultados (resumen en la pantalla del flujo y reporte descargable)
+      - name: Publicar resumen del resultado
+        if: always()
+        shell: bash
+        run: |
+          echo "### Resultado de las pruebas (Node ${{ matrix.node }})" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat resultado-pruebas.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar reporte de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-node-${{ matrix.node }}
+          path: coverage/
