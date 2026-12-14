@@ -73,6 +73,24 @@ class FreeShippingStrategy {
   }
 }
 
+// Envío express: toma el costo de otra estrategia y le suma un recargo fijo (RD$)
+class ExpressShippingStrategy {
+  constructor(baseStrategy, surcharge = 100) {
+    // El recargo debe ser un número válido y no negativo
+    if (!esNumeroNoNegativo(surcharge)) {
+      throw new Error('El recargo debe ser un número mayor o igual a 0');
+    }
+    // La estrategia base debe cumplir el contrato (tener calculateCost)
+    validarEstrategia(baseStrategy, 'Estrategia base no válida');
+    this.baseStrategy = baseStrategy;
+    this.surcharge = surcharge;
+  }
+
+  calculateCost(context) {
+    return this.baseStrategy.calculateCost(context) + this.surcharge;
+  }
+}
+
 // 2. Contexto que arma el resumen de compra
 class OrderSummaryContext {
   constructor(strategy, taxRate = 0.18) {
@@ -129,4 +147,4 @@ if (require.main === module) {
 }
 
 // Exportamos las clases (y el ejemplo) para poder probarlos con Jest
-module.exports = { ZoneRateStrategy, StorePickupStrategy, FreeShippingStrategy, OrderSummaryContext, ejecutarEjemplo };
+module.exports = { ZoneRateStrategy, StorePickupStrategy, FreeShippingStrategy, ExpressShippingStrategy, OrderSummaryContext, ejecutarEjemplo };
