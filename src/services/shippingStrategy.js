@@ -1,7 +1,7 @@
 // =========================================================
 // PATRÓN DE DISEÑO: STRATEGY
 // Componente: Cotizador de Envío y Resumen de Pedido (EasyPhone)
-// Versión refactorizada (Semana 5): mismo comportamiento, estructura más mantenible.
+// Versión refactorizada (Semana 5) y optimizada (Semana 8): mismo comportamiento, estructura más mantenible.
 // =========================================================
 
 // 0. Funciones auxiliares de validación y cálculo (técnica: Extract Method).
@@ -29,8 +29,21 @@ function validarSubtotal(subtotal) {
   }
 }
 
-// Redondea a 2 decimales (misma regla que antes: Number(x.toFixed(2)))
-const redondear = (monto) => Number(monto.toFixed(2));
+// Redondea a 2 decimales con el MISMO resultado que Number(monto.toFixed(2)), pero más rápido.
+// Optimización (Semana 8): toFixed convierte el número a texto y de vuelta, y era lo más lento
+// del cálculo. Aquí se redondea con matemática simple (Math.round).
+// Solo en los casos dudosos (el número queda justo en la mitad entre dos centavos, o es enorme)
+// se usa el método original, para que el resultado nunca cambie.
+const redondear = (monto) => {
+  if (monto === 0) return 0; // cubre 0 y -0 (toFixed devuelve 0 en ambos casos)
+  const centavos = monto * 100;
+  const fraccion = centavos - Math.floor(centavos);
+  const esCasoDudoso = Math.abs(fraccion - 0.5) < 1e-4 || Math.abs(centavos) >= 1e12;
+  if (esCasoDudoso) {
+    return Number(monto.toFixed(2)); // camino original (seguro)
+  }
+  return Math.round(centavos) / 100; // camino rápido
+};
 
 // 1. Estrategias concretas (Reglas de cálculo desacopladas)
 class ZoneRateStrategy {
