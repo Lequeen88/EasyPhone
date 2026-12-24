@@ -1,0 +1,24 @@
+{
+  "etiqueta": "antes",
+  "fecha": "2026-12-24T03:05:21.039Z",
+  "node": "v24.22.2",
+  "cotizacionesPorRepeticion": 2000000,
+  "repeticiones": 7,
+  "tiempoPromedio_ns": 313.3,
+  "p50_ns": 304.9,
+  "p95_ns": 386.8,
+  "p99_ns": 669.9,
+  "cotizacionesPorSegundo": 3189413,
+  "memoriaHeap_MB": 3.93,
+  "cambioHeap_MB": 0.02,
+  "erroresEnFlujoNormal": 0,
+  "desglose_ns_por_operacion": {
+    "Redondeo con toFixed (1 vez)": 144.8,
+    "Redondeo con Math.round (1 vez)": 10.9,
+    "Buscar sector (hasOwnProperty)": 16.7
+  },
+  "pruebaEntradasInvalidas": {
+    "enviados": 4,
+    "rechazados": 4
+  }
+}
